@@ -34,7 +34,6 @@ export default function CartSummary({ items, isLoggedIn, onProceedCheckOut }: Ca
         onProceedCheckOut?.(items);
 
         if(!isLoggedIn) {
-            //...
             router.push('/checkout')
         }
     }
@@ -81,8 +80,7 @@ export default function CartSummary({ items, isLoggedIn, onProceedCheckOut }: Ca
                     <Button
                         isDisabled={items.length === 0}
                         className="bg-yellow-400 w-full font-bold text-black"
-                        onPress={() => alert('주문 결제 페이지로 이동합니다!')}
-                    >
+                        onPress={() => handleOrderClick()}>
                         ${finalPaymentAmount.toLocaleString()} Order
                     </Button>
                     <Button
