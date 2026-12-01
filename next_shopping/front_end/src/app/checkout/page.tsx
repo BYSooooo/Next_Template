@@ -1,6 +1,7 @@
 'use client';
 
 import { useCartStore } from "@/zustand/useCartStore";
+import { Button, Card } from "@heroui/react";
 import { useRouter } from "next/navigation";
 
 import React from 'react';
@@ -33,9 +34,54 @@ export default function Page(){
     const [errorMessage, setErrorMessage] = React.useState<string|null>(null);
     const [isSubmitting, setIsSubmitting] = React.useState(false);
 
-    React.useEffect(()=> {
-        setIsMounted(true)
-    },[])
+    React.useEffect(() => {
+        setIsMounted(true);
+    }, []);
+
+    const totalOriginalPrice = items.reduce(
+        (acc, item) => acc + item.price * item.quantity,
+        0
+    );
+    const totalDiscountedPrice = items.reduce(
+        (acc, item) => acc + item.discounted_price * item.quantity,
+        0
+    );
+    const totalDiscountAmount = totalOriginalPrice - totalDiscountedPrice;
+    
+    const shippingFee =
+        totalDiscountedPrice === 0 || totalDiscountedPrice >= 50000 ? 0 : 3000;
+    
+        const finalPaymentAmount = totalDiscountedPrice + shippingFee;
+
+    if (!isMounted) {
+        return <div className="min-h-screen bg-gray-50" />;
+    }
+
+    if(items.length === 0) {
+        return (
+            <div className="min-h-screen bg-gray-500 py-16 px-4">
+                <div className="max-w-xl mx-auto">
+                    <Card className="bg-white rounded-2xl border border-gray-100 shadow-xs p-8 text-center">
+                        <Card.Header className="justify-center">
+                            <Card.Title className="text-xl font-bold text-gray-900">
+                                No items to checkout
+                            </Card.Title>
+                        </Card.Header>
+                        <Card.Content className="text-sm text-gray-500 mt-2">
+                            Your cart is currently empty. Add items before proceeding to checkout.
+                        </Card.Content>
+                        <Card.Footer className="justify-center mt-6">
+                            <Button 
+                                className='bg-yellow-400 font-bold text-black'
+                                onPress={() => router.push('/')}>
+                                Go to Shopping
+                            </Button>
+                        </Card.Footer>
+                    </Card>
+                </div>
+            </div>
+        )
+    }
 
     return (
         <div className="min-h-screen bg-gray-50 pb-20">

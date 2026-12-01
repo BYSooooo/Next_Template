@@ -18,7 +18,8 @@ const PUBLIC_ROUTE = [
     "/member/info",
     "/curation/*",
     "/cart",
-    "/cart/*"
+    "/cart/*",
+    "/checkout"
 ]
 
 const checkisPublicRoute = (pathname : string, routes : string[]) => {

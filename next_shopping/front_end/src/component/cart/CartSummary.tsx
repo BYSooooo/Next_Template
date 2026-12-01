@@ -4,15 +4,19 @@ import React from 'react';
 import { useRouter } from 'next/navigation';
 import { Button, Card } from '@heroui/react';
 import { CartItem } from '@/zustand/useCartStore';
+import { useAuthStore } from '@/zustand/useAuthStore';
+import { useModalStore } from '@/zustand/useModalStore';
+import LoginModal from '../common/modal/LoginModal';
 
 interface CartSummaryProps {
     items: CartItem[];
-    isLoggedIn? : boolean,
     onProceedCheckOut? : (items : CartItem[]) => void; 
 }
 
-export default function CartSummary({ items, isLoggedIn, onProceedCheckOut }: CartSummaryProps) {
+export default function CartSummary({ items, onProceedCheckOut }: CartSummaryProps) {
     const router = useRouter();
+    const { isSignIn, user } = useAuthStore()
+    const { openModal, isOpen,  content } = useModalStore()
 
     const totalOriginalPrice = items.reduce(
         (acc, item) => acc + item.price * item.quantity,
@@ -33,9 +37,12 @@ export default function CartSummary({ items, isLoggedIn, onProceedCheckOut }: Ca
 
         onProceedCheckOut?.(items);
 
-        if(!isLoggedIn) {
+        if(isSignIn) {
             router.push('/checkout')
+        } else {
+            openModal(<LoginModal />, 'lg')
         }
+        return;
     }
 
     return (
