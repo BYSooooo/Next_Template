@@ -1,6 +1,7 @@
 'use client';
 
 import { useCartStore } from "@/zustand/useCartStore";
+import { useToastStore } from "@/zustand/useToastStore";
 import { Button, Card } from "@heroui/react";
 import { useRouter } from "next/navigation";
 
@@ -31,8 +32,9 @@ export default function Page(){
 
     const [paymentMethod, setPaymentMethod] = React.useState()
     const [agreedTerms, setAgreedTerms] = React.useState(false);
-    const [errorMessage, setErrorMessage] = React.useState<string|null>(null);
     const [isSubmitting, setIsSubmitting] = React.useState(false);
+
+    const { openToast } = useToastStore();
 
     React.useEffect(() => {
         setIsMounted(true);
@@ -81,7 +83,39 @@ export default function Page(){
                 </div>
             </div>
         )
+    };
+
+    const handleSubmitOrder = async(e : React.FormEvent) => {
+        e.preventDefault();
+        
+        if(!recipientName.trim() || !phone.trim() || !address.trim()){
+            openToast({ title : 'Error', description : 'Please fill in recipient name, and address.', variant : 'warning'})    
+            return;
+        }
+
+        if(!agreedTerms) {
+            openToast({ title : 'Error', description : 'Please agree to the order and payment terms.', variant : 'warning'});
+            return;
+        }
+
+        setIsSubmitting(true);
+
+        try {
+            const finalMemo = deliveryMemoType === 'Direct input' 
+                ? customMemo.trim() 
+                : deliveryMemoType;
+            
+            const orderPayload = {
+                //....
+            }
+                
+        } catch(error) {
+            openToast({ title : 'Error', description : 'Failed to process order. Please try again.', variant : 'warning'})
+        } finally {
+            setIsSubmitting(false);
+        }
     }
+
 
     return (
         <div className="min-h-screen bg-gray-50 pb-20">
