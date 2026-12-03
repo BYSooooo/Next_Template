@@ -2,7 +2,7 @@
 
 import { useCartStore } from "@/zustand/useCartStore";
 import { useToastStore } from "@/zustand/useToastStore";
-import { Button, Card } from "@heroui/react";
+import { Button, Card, Form } from "@heroui/react";
 import { useRouter } from "next/navigation";
 
 import React from 'react';
@@ -106,8 +106,26 @@ export default function Page(){
                 : deliveryMemoType;
             
             const orderPayload = {
-                //....
-            }
+                items : items.map((item)=> ({
+                    productId : item.id,
+                    selectedOptionId : item.selectedOptionId,
+                    quantity : item.quantity,
+                    unitPrice : item.discounted_price
+                })),
+                shipping : {
+                    recipientName : recipientName.trim(),
+                    phone : phone.trim(),
+                    zipCode : zipCode.trim(),
+                    address : address.trim(),
+                    addressDetail : addressDetail.trim(),
+                    memo : finalMemo
+                },
+                paymentMethod,
+                totalAmount : finalPaymentAmount,
+            };
+
+            items.forEach((item)=> removeItem(item.id));
+            openToast({ title : "Completed", description : 'Order Completed', variant : 'success'})
                 
         } catch(error) {
             openToast({ title : 'Error', description : 'Failed to process order. Please try again.', variant : 'warning'})
@@ -119,7 +137,18 @@ export default function Page(){
 
     return (
         <div className="min-h-screen bg-gray-50 pb-20">
-            
+            <header>
+
+            </header>
+            <Form
+                onSubmit={handleSubmitOrder}
+                onInvalid={()=> {
+                    if(!agreedTerms) {
+                        //..
+                    }
+                }}>
+
+            </Form>
         </div>
     )
 
