@@ -2,7 +2,7 @@
 
 import { useCartStore } from "@/zustand/useCartStore";
 import { useToastStore } from "@/zustand/useToastStore";
-import { Button, Card, Form, Input, Label, TextField } from "@heroui/react";
+import { Button, Card, Form, Input, Label, TextField, Select, ListBox } from "@heroui/react";
 import { useRouter } from "next/navigation";
 
 import React from 'react';
@@ -206,7 +206,75 @@ export default function Page(){
                                     className="px-3.5 py-2.5 rounded-xl border border-gray-200 text-sm"
                                 />
                             </TextField>
-                            {/*... */}
+
+                            <TextField 
+                                name="address"
+                                isRequired
+                                value={address}
+                                onChange={setAddress}
+                                className="sm:col-span-2 flex flex-col gap-1">
+                                <Label className="text-xs font-semibold text-gray-700">
+                                    Address
+                                </Label>
+                                <Input
+                                    placeholder="Street address"
+                                    className="px-3.5 py-2.5 rounded-xl border border-gray-200 text-sm"
+                                />
+                                <FieldError>
+                                    Address is required.
+                                </FieldError>
+                            </TextField>
+                        </div>
+
+                        <TextField
+                            name="addressDetail"
+                            value={addressDetail}
+                            onChange={setAddressDetail}
+                            className="flex flex-col gap-1">
+                            <Label className="text-xs font-semibold text-gray-700">
+                                Address Detail
+                            </Label>
+                            <Input 
+                                placeholder="Apt, suite, unit, etc."
+                                className="px-3.5 py-2.5 rounded-xl border border-gray-200 text-sm"
+                            />
+                        </TextField>
+
+                        <div className="flex flex-col gap-1.5">
+                            <Select
+                                value={deliveryMemoType}
+                                onChange={(e)=> setDeliveryMemoType(e.toString())}>
+                                <Label className="text-xs font-semibold text-gray-700">
+                                    Delivery Note
+                                </Label>
+                                <Select.Trigger>
+                                    <Select.Value />
+                                    <Select.Indicator />
+                                </Select.Trigger>
+                                <Select.Popover>
+                                    <ListBox>
+                                        {DELIVERY_MEMO_OPTIONS.map((option)=> {
+                                            return (
+                                                <ListBox.Item id={option.trim()} textValue={option}>
+                                                    {option}
+                                                    <ListBox.ItemIndicator />
+                                                </ListBox.Item>
+                                            )
+                                        })}
+                                    </ListBox>
+                                </Select.Popover>
+                            </Select>
+                            {deliveryMemoType === 'Direct input' && (
+                                <TextField>
+                                    <Label className="mt-2 flex flex-col gap-1">
+                                        Custom Note
+                                    </Label>
+                                    <Input 
+                                        placeholder="Enter custom note."
+                                        className="px-3.5 py-2.5 rounded-xl border border-gray-200 text-sm"
+                                    />
+                                </TextField>
+                            )}
                         </div>
                     </section>
 
