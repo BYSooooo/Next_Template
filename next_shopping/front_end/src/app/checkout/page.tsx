@@ -2,10 +2,11 @@
 
 import { useCartStore } from "@/zustand/useCartStore";
 import { useToastStore } from "@/zustand/useToastStore";
-import { Button, Card, Form } from "@heroui/react";
+import { Button, Card, Form, Input, Label, TextField } from "@heroui/react";
 import { useRouter } from "next/navigation";
 
 import React from 'react';
+import { FieldError } from "react-aria-components";
 
 type PaymentMethod = 'card'|'transfer'|'easy_pay';
 
@@ -146,7 +147,70 @@ export default function Page(){
                     if(!agreedTerms) {
                         //..
                     }
-                }}>
+                }}
+                className="max-w-6xl mx-auto px-4 grid grid-cols-1 lg:grid-cols-3 gap-8 items-start">
+                <div className="lg:col-span-2 flex flex-col gpa-6">
+                    
+                    <section className="bg-white rounded-2xl border border-gray-100 shadow-xs p-6 space-y-4">
+                        <h2 className="text-lg font-bold text-gray-900 pb-3 border-b border-gray-100">
+                            Shipping Information
+                        </h2>
+                        <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                            <TextField 
+                                name="recipient Name"
+                                isRequired
+                                value={recipientName}
+                                onChange={setRecipientName}
+                                className="flex flex-col gap-1">
+                                <Label className="text-xs font-semibold text-gray-700">
+                                    Recipient name
+                                </Label>
+                                <Input 
+                                    placeholder="Jane Doe"
+                                    className="px-3.5 py-2.5 rounded-xl border border-gray-200 text-sm"
+                                /> 
+                                <FieldError className="text-xs text-red-500">
+                                    Recipient name is required.    
+                                </FieldError> 
+                            </TextField>
+                            <TextField
+                                name="phone"
+                                type="tel"
+                                isRequired
+                                value={phone}
+                                onChange={setPhone}
+                                className="flex flex-col gap-1">
+                                <Label className="text-xs font-semibold text-gray-700">
+                                    Phone Number
+                                </Label>
+                                <Input 
+                                    placeholder="010-1234-1234"
+                                    className="px-3.5 py-2.5 rounded-xl border border-gray-200 text-sm"
+                                />
+                                <FieldError className="text-xs text-red-500">
+                                    Phone number is required.
+                                </FieldError>
+                            </TextField>
+                        </div>
+                        <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                            <TextField
+                                name="zipCode"
+                                value={zipCode}
+                                onChange={setZipCode}
+                                className="flex flex-col gap-1">
+                                <Label className="text-xs font-semibold text-gray-700">
+                                    Postal Code
+                                </Label>
+                                <Input
+                                    placeholder="06236"
+                                    className="px-3.5 py-2.5 rounded-xl border border-gray-200 text-sm"
+                                />
+                            </TextField>
+                            {/*... */}
+                        </div>
+                    </section>
+
+                </div>
 
             </Form>
         </div>
