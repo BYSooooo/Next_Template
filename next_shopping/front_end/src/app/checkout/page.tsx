@@ -8,7 +8,7 @@ import { useRouter } from "next/navigation";
 import React from 'react';
 import { FieldError } from "react-aria-components";
 
-type PaymentMethod = 'card'|'transfer'|'easy_pay';
+type PaymentMethod = 'card' | 'transfer' | 'easy_pay';
 
 const DELIVERY_MEMO_OPTIONS = [
     'Please leave at the front door.',
@@ -319,8 +319,41 @@ export default function Page(){
                             })}
                         </div>
                     </section>
-
+                    <section className="bg-white rounded-2xl border border-gray-100 shadow-xs p-6 space-y-4">
+                        <h2 className="text-lg font-bold text-gray-100">
+                            Payment Method
+                        </h2>
+                        <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                            {[
+                                { id : 'card', label : 'Credit / Debit Card'},
+                                { id : 'easy_pay', label : 'Easy Pay'},
+                                { id : 'transfer', label : 'Bank Transfer'}
+                            ].map((method)=> {
+                                const active = paymentMethod === method.id;
+                                return (
+                                    <Button
+                                        key={method.id}
+                                        type="button"
+                                        variant={active ? 'primary' : 'tertiary'}
+                                        onPress={() => setPaymentMethod(method.id as PaymentMethod)}
+                                        className={`justify-start font ${
+                                            active 
+                                                ? 'bg-amber-50 text-amber-800 border border-amber-400' 
+                                                : 'text-gray-600'
+                                        }`}>
+                                        {method.label}
+                                    </Button>
+                                )
+                            })}
+                        </div>
+                    </section>
                 </div>
+                <aside className="lg:col-span-1 bg-white shadow-sm text-gray-600">
+                    <div className="text-lg font-bold text-yellow-500 pb-3 border-b border-gray-100">
+
+                    </div>
+
+                </aside>
 
             </Form>
         </div>
