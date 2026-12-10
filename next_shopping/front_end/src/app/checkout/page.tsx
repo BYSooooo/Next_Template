@@ -33,6 +33,7 @@ export default function Page(){
 
     const [paymentMethod, setPaymentMethod] = React.useState()
     const [agreedTerms, setAgreedTerms] = React.useState(false);
+    const [termsError, setTermsError] = React.useState<string | null>(null);
     const [isSubmitting, setIsSubmitting] = React.useState(false);
 
     const { openToast } = useToastStore();
@@ -149,7 +150,7 @@ export default function Page(){
                     }
                 }}
                 className="max-w-6xl mx-auto px-4 grid grid-cols-1 lg:grid-cols-3 gap-8 items-start">
-                <div className="lg:col-span-2 flex flex-col gpa-6">
+                <div className="lg:col-span-2 flex flex-col gap-6">
                     
                     <section className="bg-white rounded-2xl border border-gray-100 shadow-xs p-6 space-y-4">
                         <h2 className="text-lg font-bold text-gray-900 pb-3 border-b border-gray-100">
@@ -220,7 +221,7 @@ export default function Page(){
                                     placeholder="Street address"
                                     className="px-3.5 py-2.5 rounded-xl border border-gray-200 text-sm"
                                 />
-                                <FieldError>
+                                <FieldError className="text-xs text-red-500">
                                     Address is required.
                                 </FieldError>
                             </TextField>
@@ -255,7 +256,9 @@ export default function Page(){
                                     <ListBox>
                                         {DELIVERY_MEMO_OPTIONS.map((option)=> {
                                             return (
-                                                <ListBox.Item id={option.trim()} textValue={option}>
+                                                <ListBox.Item
+                                                    key={option.trim()} 
+                                                    id={option.trim()} textValue={option}>
                                                     {option}
                                                     <ListBox.ItemIndicator />
                                                 </ListBox.Item>
@@ -320,7 +323,7 @@ export default function Page(){
                         </div>
                     </section>
                     <section className="bg-white rounded-2xl border border-gray-100 shadow-xs p-6 space-y-4">
-                        <h2 className="text-lg font-bold text-gray-100">
+                        <h2 className="text-lg font-bold">
                             Payment Method
                         </h2>
                         <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
@@ -348,12 +351,12 @@ export default function Page(){
                         </div>
                     </section>
                 </div>
-                <aside className="lg:col-span-1 bg-white shadow-sm text-gray-600">
-                    <div className="text-lg font-bold text-yellow-500 pb-3 border-b border-gray-100">
+                <aside className="lg:col-span-1 bg-white shadow-sm rounded-2xl sticky top-6 border border-gray-100 p-6 space-y-5 text-gray-600">
+                    <h2 className="text-lg font-bold text-yellow-500 pb-3 border-b border-gray-100">
                         Payment Summary
-                    </div>
+                    </h2>
 
-                    <div className="flex flexcol gap-3 ">
+                    <div className="flex flex-col gap-3 text-sm">
                         <div className="flex justify-between">
                             <span>Order Amount</span>
                             <span className="font-semibold text-gray-800">
@@ -364,6 +367,12 @@ export default function Page(){
                             <span>Discount</span>
                             <span className="font-semibold text-amber-600">
                                 - ${totalDiscountAmount.toLocaleString()}
+                            </span>
+                        </div>
+                        <div className="flex justify-between">
+                            <span>Shipping Fee</span>
+                            <span className="font-semibold text-gray-800">
+                                + ${shippingFee.toLocaleString()}
                             </span>
                         </div>
                         <div className="flex justify-between pt-3 border-t border-dashed border-gray-200 text-base font-bold text-gray-900">
@@ -378,31 +387,32 @@ export default function Page(){
                         <div className="flex items-center gap-2">
                             <Checkbox
                                 isSelected={agreedTerms}
-                                onChange={(checked)=> {
-                                    setAgreedTerms(checked)
+                                onChange={(checked) => {
+                                    setAgreedTerms(checked);
                                     if (checked) setTermsError(null);
                                 }}
-                                aria-label="Agree to terms">
-                            </Checkbox>
-                            <span className="tex-xs text-gray-600">
+                                aria-label="Agree to terms"
+                            />
+                            <span className="text-xs text-gray-600">
                                 I agree to the order details and payment terms.
                             </span>
                         </div>
 
-                        {termsError &&(
+                        {termsError && (
                             <p className="text-xs font-semibold text-red-500">
                                 {termsError}
                             </p>
                         )}
                     </div>
+
                     <Button
                         type="submit"
                         isDisabled={isSubmitting}
-                        className="bg-yellow-400 w-full font-bold text-black">
-                        {isSubmitting 
-                            ? 'Processing...'
-                            :  `Pay $${finalPaymentAmount.toLocaleString()}`
-                        }
+                        className="bg-yellow-400 w-full font-bold text-black"
+                    >
+                        {isSubmitting
+                            ? "Processing..."
+                            : `Pay $${finalPaymentAmount.toLocaleString()}`}
                     </Button>
                 </aside>
             </Form>
