@@ -1,12 +1,12 @@
 "use client";
 
 import React from 'react';
-import { useParams } from 'next/navigation';
+import { useParams, useRouter } from 'next/navigation';
 import { getProductDetail, ProductDetailResponse } from '@/lib/api/product/product';
 import { useCartStore } from '@/zustand/useCartStore';
 import { Button } from '@heroui/react';
-import { useAlertStore } from '@/zustand/useAlertStore';
 import { useToastStore } from '@/zustand/useToastStore';
+import { routerServerGlobal } from 'next/dist/server/lib/router-utils/router-server-context';
 
 const formatCurrency = (amount: number) => {
     return `$${amount.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`
@@ -15,8 +15,9 @@ const formatCurrency = (amount: number) => {
 export default function Page() {
     const params = useParams();
     const productId  = params.id as string;
+    const router = useRouter();
 
-    const addItem = useCartStore((state)=> state.addItem);
+    const { addItem, clearCart } = useCartStore();
     const { openToast } = useToastStore();
 
     const [ loading, setLoading ] = React.useState(true); 
@@ -74,6 +75,12 @@ export default function Page() {
             }
         };
 
+        const buildCartProduct = () : ProductDetailResponse => ({
+            ...product,
+            price : Number(product.price) + additionalPrice,
+            discounted_price : unitPrice
+        })
+
         const handleAddToCart = ()=>{
             if(product.stock_quantity <= 0) {
                 alert("Out of stock.")
@@ -93,6 +100,23 @@ export default function Page() {
             })
 
             addItem(itemToAdd, quantity, selectedOption?.id);
+        }
+
+        const handleBuyNow = ()=> {
+            if(product.stock_quantity <= 0) {
+                openToast({
+                    title : "Out of stock",
+                    variant : 'warning',
+                    description : "This product is out of stock and cannot be purchased."
+                })
+                return;
+            }
+            clearCart();
+            const itmeToAdd = buildCartProduct();
+
+            addItem(itmeToAdd, quantity, selectedOption?.id);
+            router.push("/cart")
+
         }
 
         return (
@@ -243,7 +267,8 @@ export default function Page() {
                                     Add to Cart    
                                 </Button>
                                 <Button
-                                    size='lg' 
+                                    size='lg'
+                                    onPress={()=>handleBuyNow()} 
                                     className='w-full py-4 bg-black text-white font-bold rounded-lg hover:bg-gray-800 transition'>
                                     Buy now
                                 </Button>
