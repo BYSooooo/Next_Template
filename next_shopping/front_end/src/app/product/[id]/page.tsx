@@ -115,7 +115,7 @@ export default function Page() {
             const itmeToAdd = buildCartProduct();
 
             addItem(itmeToAdd, quantity, selectedOption?.id);
-            router.push("/cart")
+            router.push("/checkout")
 
         }
 
