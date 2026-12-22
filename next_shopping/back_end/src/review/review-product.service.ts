@@ -1,5 +1,6 @@
 // src/product-review/product-review.service.ts
 import {
+  BadRequestException,
   ConflictException,
   ForbiddenException,
   Injectable,
@@ -30,9 +31,26 @@ export interface ReviewListResponse {
   currentUserId: string | null;
 }
 
+export interface CreateReviewInput {
+  rating : number;
+  title : string;
+  content : string;
+}
+
+export interface UpdateReviewInput {
+  rating? : number;
+  title? : string;
+  content? : string;
+}
+
+export interface GetReviewsQueryInput {
+  page? : number;
+  limit? : number;
+  sort? : 'latest' | 'rating_desc' | 'rating_asc'
+}
+
 @Injectable()
 export class ProductReviewService {
-  // 주문 테이블 도입 전까지는 false, 도입 후 true로 전환
   private readonly requirePurchaseHistory = false;
 
   constructor(private readonly supabaseService: SupabaseService) {}
@@ -60,11 +78,59 @@ export class ProductReviewService {
       return true;
     }
 
-    // TODO: orders / order_items DDL 추가 후 실제 구매 이력 조회로 교체
     void userId;
     void productId;
     return false;
   }
+
+  private validateCreateInput(input : CreateReviewInput) : void {
+    const rating = Number(input?.rating);
+    
+    if(!Number.isInteger(rating) || rating < 1 || rating > 5) {
+      throw new BadRequestException('rating must be an integer between 1 and 5');
+    }
+    if(!input?.title?.trim()) {
+      throw new BadRequestException('title is required');
+    }
+    if(input.title.trim().length > 120) {
+      throw new BadRequestException('title must be 120 characters or less');
+    }
+    if (!input?.content?.trim()) {
+      throw new BadRequestException('content is required');
+    }
+    if (input.content.trim().length > 2000) {
+      throw new BadRequestException('content must be 2000 characters or less');
+    }
+  } 
+
+  private validateUpdateInput(input: UpdateReviewInput): void {
+    if (input.rating !== undefined) {
+      const rating = Number(input.rating);
+      if (!Number.isInteger(rating) || rating < 1 || rating > 5) {
+        throw new BadRequestException('rating must be an integer between 1 and 5');
+      }
+    }
+    if (input.title !== undefined) {
+      const trimmed = input.title.trim();
+      if (!trimmed) {
+        throw new BadRequestException('title cannot be empty');
+      }
+      if (trimmed.length > 120) {
+        throw new BadRequestException('title must be 120 characters or less');
+      }
+    }
+    if (input.content !== undefined) {
+      const trimmed = input.content.trim();
+      if (!trimmed) {
+        throw new BadRequestException('content cannot be empty');
+      }
+      if (trimmed.length > 2000) {
+        throw new BadRequestException('content must be 2000 characters or less');
+      }
+    }
+  }
+
+
 
   async getEligibility(productId: string, userId?: string) {
     await this.ensureProductExists(productId);
@@ -103,13 +169,20 @@ export class ProductReviewService {
 
   async getReviews(
     productId: string,
-    query: any,
+    query: GetReviewsQueryInput,
     currentUserId?: string,
   ): Promise<ReviewListResponse> {
     await this.ensureProductExists(productId);
 
-    const from = (query.page - 1) * query.limit;
-    const to = from + query.limit - 1;
+    const page = Math.max(1, Number(query.page) || 1);
+    const limit = Math.min(50, Math.max(1, Number(query.limit) || 10));
+    const sort =
+      query.sort === 'rating_desc' || query.sort === 'rating_asc'
+        ? query.sort
+        : 'latest';
+    
+    const from = (page - 1) * limit;
+    const to = from + limit - 1;
 
     let builder = this.supabaseService.client
       .from('product_review')
@@ -172,8 +245,8 @@ export class ProductReviewService {
 
     return {
       items: (listRes.data ?? []) as ProductReviewItem[],
-      page: query.page,
-      limit: query.limit,
+      page,
+      limit,
       total,
       averageRating,
       ratingCounts,
@@ -184,12 +257,13 @@ export class ProductReviewService {
   async createReview(
     productId: string,
     userId: string,
-    dto: any,
+    body : CreateReviewInput,
   ): Promise<ProductReviewItem> {
     if (!userId) {
       throw new UnauthorizedException('Authentication required');
     }
 
+    this.validateCreateInput(body);
     await this.ensureProductExists(productId);
 
     const purchased = await this.hasPurchasedProduct(userId, productId);
@@ -204,11 +278,13 @@ export class ProductReviewService {
       .insert({
         product_id: productId,
         user_id: userId,
-        rating: dto.rating,
-        title: dto.title.trim(),
-        content: dto.content.trim(),
+        rating : Number(body.rating),
+        title: body.title.trim(),
+        content: body.content.trim(),
       })
-      .select('id, product_id, user_id, rating, title, content, created_at, updated_at')
+      .select(
+        'id, product_id, user_id, rating, title, content, created_at, updated_at'
+      )
       .single();
 
     if (error) {
@@ -225,11 +301,14 @@ export class ProductReviewService {
     productId: string,
     reviewId: string,
     userId: string,
-    dto: any,
+    body : UpdateReviewInput,
   ): Promise<ProductReviewItem> {
+
     if (!userId) {
       throw new UnauthorizedException('Authentication required');
     }
+
+    this.validateUpdateInput(body);
 
     const { data: existing, error: findError } = await this.supabaseService.client
       .from('product_review')
@@ -251,9 +330,9 @@ export class ProductReviewService {
     const patch: Record<string, unknown> = {
       updated_at: new Date().toISOString(),
     };
-    if (dto.rating !== undefined) patch.rating = dto.rating;
-    if (dto.title !== undefined) patch.title = dto.title.trim();
-    if (dto.content !== undefined) patch.content = dto.content.trim();
+    if (body.rating !== undefined) patch.rating = body.rating;
+    if (body.title !== undefined) patch.title = body.title.trim();
+    if (body.content !== undefined) patch.content = body.content.trim();
 
     const { data, error } = await this.supabaseService.client
       .from('product_review')
