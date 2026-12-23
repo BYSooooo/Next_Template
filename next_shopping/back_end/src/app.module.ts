@@ -8,6 +8,7 @@ import { ProfileModule } from './profile/profile.module';
 import { MainModule } from './main/main.module';
 import { ProductModule } from './product/product.module';
 import { EventModule } from './event/event.module';
+import { ProductReviewModule } from './review/review-product.module'
 
 @Module({
   imports: [
@@ -20,7 +21,8 @@ import { EventModule } from './event/event.module';
     ProfileModule,
     MainModule,
     ProductModule,
-    EventModule
+    EventModule,
+    ProductReviewModule
   ],
   controllers: [AppController],
   providers: [AppService],
