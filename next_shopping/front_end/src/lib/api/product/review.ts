@@ -49,5 +49,41 @@ export async function getProductReviews(
     };
 
     return res.json()
+}
 
+export async function createProductReview(
+    productId : string,
+    payload : { rating : number;  title : string; content : string}
+): Promise<ProductReviewItem> {
+    const res = await fetch(`${API_BASE}/product/${productId}/reviews`, {
+        method : 'POST',
+        headers : { 
+            'Content-Type' : 'application/json'
+        },
+        credentials : 'include',
+        body : JSON.stringify(payload)
+    });
+
+    const data = await res.json().catch(()=>({}));
+
+    if(!res.ok) {
+        throw new Error(data.message ?? 'Failed to create review')
+    }
+    return data;
+}
+
+export async function deleteProductReview(
+    productId : string,
+    reviewId : string
+) : Promise<void> {
+    const res = await fetch(`${API_BASE}/product/${productId}/reviews/${reviewId}`, {
+        method : 'DELETE',
+        credentials : 'include'
+    });
+
+    const data = await res.json().catch(()=> ({}));
+
+    if(!res.ok) {
+        throw new Error(data.message ?? 'Failed to delete review')
+    }
 }
