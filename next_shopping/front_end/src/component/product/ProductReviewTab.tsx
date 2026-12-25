@@ -1,6 +1,11 @@
 "use client";
 
-import { ReviewEligibilityResponse, ReviewListResponse, ReviewSort } from '@/lib/api/product/review';
+import { 
+    getProductReviews, 
+    getReviewEligibility, 
+    ReviewEligibilityResponse, 
+    ReviewListResponse, 
+    ReviewSort } from '@/lib/api/product/review';
 import { useToastStore } from '@/zustand/useToastStore';
 import React from 'react';
 
@@ -44,7 +49,24 @@ export default function ProductReviewTab({productId} : ProductReviewTabProps) {
     const [isFormOpen, setisFormOpen] = React.useState(false);
     const [editingId, setEditingId] = React.useState<string|null>(null);
     const [rating, setRating] = React.useState(5);
-    const [title, setTitle] = React.useState('')
+    const [title, setTitle] = React.useState('');
+    const [content, setContent] = React.useState('');
+    const [submitting, setSubmitting] = React.useState(false);
+
+    const loadReviews = React.useCallback(
+        async(targetPage = page, targetSort = sort) => {
+            setLoading(true);
+
+            try {
+                const [list, elig] = await Promise.all([
+                    getProductReviews(productId, { page : targetPage, limit, sort : targetSort}),
+                    getReviewEligibility(productId).catch(()=> null)
+                ]);
+                setReviewsData(list);
+                
+            }
+        }
+    )
 
 
 

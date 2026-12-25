@@ -51,6 +51,23 @@ export async function getProductReviews(
     return res.json()
 }
 
+export async function getReviewEligibility(
+    productId : string
+) : Promise<ReviewEligibilityResponse> {
+    const res = await fetch(`${API_BASE}/product/${productId}/reviews/eligibility`, {
+        credentials : 'include',
+        cache : 'no-store'
+    });
+
+    if(res.status === 401) {
+        return { canReview : false, hasPurchased : false, alreadyReviewed : false };
+    };
+    if(!res.ok) {
+        throw new Error('Failed to check revew eligibility');
+    }
+    return res.json();
+}
+
 export async function createProductReview(
     productId : string,
     payload : { rating : number;  title : string; content : string}
