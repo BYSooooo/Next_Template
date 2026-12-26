@@ -3,8 +3,10 @@
 import { 
     getProductReviews, 
     getReviewEligibility, 
+    ProductReviewItem, 
     ReviewEligibilityResponse, 
     ReviewListResponse, 
+    updateProductReview,
     ReviewSort } from '@/lib/api/product/review';
 import { useToastStore } from '@/zustand/useToastStore';
 import React from 'react';
@@ -63,10 +65,84 @@ export default function ProductReviewTab({productId} : ProductReviewTabProps) {
                     getReviewEligibility(productId).catch(()=> null)
                 ]);
                 setReviewsData(list);
+                if(elig) setEligibility(elig);
+
                 
+            } catch(error) {
+                const message = error instanceof Error ? error.message : 'Failed to load reviews'
+                openToast({ title : 'Erorr', description : message, variant : 'warning'});
+
+            } finally {
+                setLoading(false)
             }
+        },
+        [openToast, page, productId, sort]
+    );
+
+    React.useEffect(()=> {
+        loadReviews(page, sort);
+
+    }, [loadReviews, page, sort]);
+
+    const resetForm = () => {
+        setEditingId(null);
+        setRating(5);
+        setTitle('');
+        setContent('');
+        setisFormOpen(false);
+    }
+
+    const handleOpenCreate = () => {
+        setEditingId(null);
+        setRating(5);
+        setTitle('');
+        setContent('');
+        setisFormOpen(true);
+    }
+
+    const handleOpenEdit = (item : ProductReviewItem) => {
+        setEditingId(item.id);
+        setRating(item.rating);
+        setTitle(item.title);
+        setContent(item.content);
+        setisFormOpen(true);
+    }
+
+    const handleSubmit = async(e : React.FormEvent) => {
+        e.preventDefault();
+        if(!title.trim() || !content.trim()) {
+            openToast({
+                title : 'Error',
+                description : 'Please enter both title and review content',
+                variant : 'warning'
+            });
+            return;
         }
-    )
+
+        setSubmitting(true);
+        
+        try {
+            if(editingId) {
+                await updateProductReview(productId, editingId, {
+                    rating,
+                    title : title.trim(),
+                    content : content.trim()
+                });
+                openToast({
+                    title : 'Updated',
+                    description : 'Review updated.',
+                    variant : 'success'
+                })
+            } else {
+
+            }
+        } catch (error) {
+
+        } finally {
+            setSubmitting(false)
+        }
+    }
+
 
 
 

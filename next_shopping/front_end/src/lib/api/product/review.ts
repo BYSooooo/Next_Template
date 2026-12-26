@@ -89,6 +89,16 @@ export async function createProductReview(
     return data;
 }
 
+export async function updateProductReview( 
+    productId : string,
+    reviewId : string,
+    payload : { rating? : number; title? : string; content? : string}
+) : Promise<ProductReviewItem> {
+    const res = await fetch(`${API_BASE}/product/${productId}/reviews/${reviewId}`, {
+        method : 'PATCH'
+    })
+}
+
 export async function deleteProductReview(
     productId : string,
     reviewId : string
